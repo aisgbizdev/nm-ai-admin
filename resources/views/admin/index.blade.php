@@ -45,7 +45,7 @@
 
         <div class="grid grid-cols-1 xl:grid-cols-4 gap-4">
             {{-- Table --}}
-            <div class="xl:col-span-3 bg-white border border-gray-100 rounded-xl shadow-lg overflow-hidden">
+            <div class="xl:col-span-3 bg-white border border-gray-100 rounded-xl shadow-lg overflow-hidden h-fit">
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-100 text-sm">
                         <thead class="bg-gray-50 text-gray-600">
@@ -64,7 +64,16 @@
                             @foreach ($admins as $admin)
                                 <tr class="hover:bg-gray-50">
                                     <td class="px-4 py-3 font-semibold text-gray-900">{{ $admin['name'] }}</td>
-                                    <td class="px-4 py-3 text-gray-800">{{ $admin['username'] ?? '-' }}</td>
+                                    <td class="px-4 py-3">
+                                        <span @class([
+                                            'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border',
+                                            'bg-indigo-50 text-indigo-600 border-indigo-100' =>
+                                                $admin['role'] === 'Superadmin',
+                                            'bg-blue-50 text-blue-600 border-blue-100' => $admin['role'] === 'Admin',
+                                        ])>
+                                            {{ $admin['username'] ?? '-' }}
+                                        </span>
+                                    </td>
                                     <td class="px-4 py-3 text-gray-800">{{ $admin['email'] }}</td>
                                     <td class="px-4 py-3">
                                         <span @class([
@@ -137,8 +146,8 @@
         {{-- Delete Modal --}}
         <template x-teleport="body">
             <div x-show="showDelete" x-transition.opacity
-                class="fixed inset-0 z-[9999] bg-black/50 flex items-center justify-center p-4"
-                @click.self="closeDelete()" @keydown.escape.window="if(showDelete) closeDelete()">
+                class="fixed inset-0 z-[9999] bg-black/50 flex items-center justify-center p-4" @click.self="closeDelete()"
+                @keydown.escape.window="if(showDelete) closeDelete()">
                 <div x-show="showDelete" x-transition class="bg-white rounded-lg shadow-xl w-full max-w-md p-6 space-y-4"
                     role="dialog" aria-modal="true">
                     <div class="flex items-start justify-between gap-3">

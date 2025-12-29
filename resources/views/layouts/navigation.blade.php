@@ -261,7 +261,7 @@
                             @foreach ($group['items'] as $item)
                                 <li>
                                     <a href="{{ $item['href'] }}"
-                                        class="flex items-center px-3 py-2 rounded transition duration-200
+                                        class="flex items-center px-3 py-2 rounded transition duration-200 shadow-inner
                                     {{ request()->routeIs($item['active'])
                                         ? 'bg-blue-300 text-gray-900 font-semibold'
                                         : 'text-gray-700 bg-white hover:bg-blue-300' }} select-none"
@@ -407,7 +407,7 @@
                     <span x-show="sidebarCollapsed"><i class="fa-solid fa-angles-right"></i></span>
                 </button>
 
-                <h1 class="text-lg font-bold select-none">@yield('header')</p>
+                <h1 class="text-lg font-bold select-none">@yield('header')</h1>
             </div>
         </div>
     </header>

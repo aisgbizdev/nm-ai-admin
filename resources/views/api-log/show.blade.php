@@ -31,24 +31,27 @@
 
         <div class="px-6 space-y-4">
             <div class="bg-white border border-gray-100 rounded-xl shadow-lg overflow-hidden">
-                <div class="p-4 sm:p-6 border-b border-gray-100 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div
+                    class="p-4 sm:p-6 border-b border-gray-100 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <div class="space-y-1">
                         <p class="text-xs uppercase text-gray-500 tracking-wide">File</p>
                         <h3 class="text-lg font-semibold text-gray-900">{{ $meta['name'] }}</h3>
-                        <div class="flex flex-wrap gap-3 text-sm text-gray-600">
-                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-50 border border-gray-200">
-                                <i class="fa-regular fa-clock text-gray-500"></i>
-                                {{ \Illuminate\Support\Carbon::createFromTimestamp($meta['modified_at'])->diffForHumans() }}
-                            </span>
-                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-50 border border-gray-200">
-                                <i class="fa-regular fa-file-lines text-gray-500"></i>
-                                {{ number_format($meta['size'] / 1024, 1) }} KB
-                            </span>
+                        <div class="text-xs text-gray-500 break-all">
+                            {{ $meta['path'] }}
                         </div>
                     </div>
 
-                    <div class="text-xs text-gray-500 break-all">
-                        {{ $meta['path'] }}
+                    <div class="flex flex-wrap gap-3 text-sm text-gray-600">
+                        <span
+                            class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-50 border border-gray-200">
+                            <i class="fa-regular fa-clock text-gray-500"></i>
+                            {{ \Illuminate\Support\Carbon::createFromTimestamp($meta['modified_at'])->diffForHumans() }}
+                        </span>
+                        <span
+                            class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-50 border border-gray-200">
+                            <i class="fa-regular fa-file-lines text-gray-500"></i>
+                            {{ number_format($meta['size'] / 1024, 1) }} KB
+                        </span>
                     </div>
                 </div>
 
@@ -59,7 +62,7 @@
                                 <i class="fa-solid fa-terminal text-sm"></i>
                             </div>
                             <span class="text-sm font-mono font-medium text-slate-200">
-                                Log Output <span class="text-slate-400">(terbaru → terlama)</span>
+                                Log Output
                             </span>
                         </div>
                         <span class="text-slate-400">menampilkan max 300 baris</span>

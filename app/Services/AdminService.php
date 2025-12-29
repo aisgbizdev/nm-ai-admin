@@ -23,6 +23,7 @@ class AdminService
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
+                    'username' => $user->username,
                     'email' => $user->email,
                     'role' => $user->role ?? 'Admin',
                     'status' => $user->email_verified_at ? 'Aktif' : 'Tidak aktif',

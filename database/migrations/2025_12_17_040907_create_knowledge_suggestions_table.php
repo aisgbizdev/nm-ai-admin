@@ -11,21 +11,10 @@ return new class extends Migration
         Schema::create('knowledge_suggestions', function (Blueprint $table) {
             $table->id();
             $table->string('title')->nullable();
-            $table->text('question')->nullable();
             $table->longText('answer')->nullable();
-
-            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
-
-            $table->unsignedBigInteger('suggested_by')->nullable(); // user id (optional)
-            $table->unsignedBigInteger('reviewed_by')->nullable();
-            $table->timestamp('reviewed_at')->nullable();
-            $table->text('reject_reason')->nullable();
-
-            $table->json('meta')->nullable(); // { chat_message_id, confidence, tags, etc }
+            $table->enum('source', ['AI Generated', 'Manual', 'Import'])->default('Manual');
 
             $table->timestamps();
-
-            $table->index(['status', 'updated_at']);
         });
     }
 

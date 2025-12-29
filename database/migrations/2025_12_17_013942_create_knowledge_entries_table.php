@@ -11,19 +11,11 @@ return new class extends Migration
         Schema::create('knowledge_entries', function (Blueprint $table) {
             $table->id();
             $table->string('title');
-            $table->text('question')->nullable();
-            $table->longText('answer'); // isi utama knowledge
-            $table->string('source')->default('manual'); // manual|chat
+            $table->longText('answer');
+            $table->enum('source', ['AI Generated', 'Manual', 'Import'])->default('Manual');
             $table->boolean('is_published')->default(true);
 
-            $table->unsignedBigInteger('created_by')->nullable();
-            $table->unsignedBigInteger('approved_by')->nullable();
-            $table->timestamp('approved_at')->nullable();
-
             $table->timestamps();
-
-            $table->index(['updated_at']);
-            $table->index(['is_published', 'updated_at']);
         });
     }
 
