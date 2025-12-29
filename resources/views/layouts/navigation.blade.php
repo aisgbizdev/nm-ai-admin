@@ -66,12 +66,12 @@
         x-transition:enter-start="-translate-x-full" x-transition:enter-end="translate-x-0"
         x-transition:leave="transition transform ease-in duration-200" x-transition:leave-start="translate-x-0"
         x-transition:leave-end="-translate-x-full"
-        class="fixed inset-y-0 left-0 w-64 bg-gradient-to-b from-blue-50 to-indigo-100 border-r border-zinc-300 sm:hidden z-40">
+        class="fixed inset-y-0 left-0 w-64 bg-linear-to-b from-blue-50 to-indigo-100 border-r border-zinc-300 sm:hidden z-40">
         <div class="flex flex-col h-full">
             <div class="flex items-center justify-between h-16 px-4 py-2 border-b border-blue-200">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
                     <img src="{{ asset('Icon/favicon-96x96.png') }}" alt="Logo Newsmaker23"
-                        class="h-auto w-[50px] object-contain max-w-full select-none">
+                        class="h-auto w-12.5 object-contain max-w-full select-none">
 
                     <span class="font-bold text-gray-800 text-xl tracking-tight text-center select-none"
                         x-show="!sidebarCollapsed">
@@ -224,12 +224,12 @@
     </div>
 
     {{-- SIDEBAR DESKTOP (SELALU ADA, CUMA BISA COLLAPSE) --}}
-    <div class="hidden sm:flex sm:flex-col fixed inset-y-0 left-0 bg-gradient-to-b from-blue-50 to-indigo-100 border-r border-zinc-300 z-40 transition-all duration-300"
+    <div class="hidden sm:flex sm:flex-col fixed inset-y-0 left-0 bg-linear-to-b from-blue-50 to-indigo-100 border-r border-zinc-300 z-40 transition-all duration-300"
         :class="sidebarCollapsed ? 'w-20' : 'w-64'">
-        <div class="flex items-center justify-between h-16 px-4 py-2 border-b border-blue-  00">
+        <div class="flex items-center justify-between h-16 px-4 py-2 border-b border-blue-300">
             <a href="{{ route('dashboard') }}" class="w-full flex items-center justify-center gap-3 text-center">
                 <img src="{{ asset('Icon/favicon-96x96.png') }}" alt="Logo Newsmaker23"
-                    class="h-auto w-[50px] object-contain max-w-full select-none">
+                    class="h-auto w-12.5 object-contain max-w-full select-none">
 
                 <span class="font-bold text-gray-800 text-xl tracking-tight text-center select-none"
                     x-show="!sidebarCollapsed">
@@ -383,13 +383,13 @@
     <header class="fixed top-0 left-0 right-0 z-30 transition-all duration-300"
         :class="isDesktop ? (sidebarCollapsed ? 'sm:ml-20' : 'sm:ml-64') : 'sm:ml-0'">
         <div
-            class="h-16 px-6 flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-100 shadow-lg transition-all duration-300">
+            class="h-16 px-6 flex items-center justify-between bg-linear-to-r from-blue-50 to-indigo-100 shadow-lg transition-all duration-300">
 
             {{-- KIRI: Buttons --}}
             <div class="flex items-center gap-3">
                 {{-- Mobile hamburger --}}
                 <button @click="sidebarOpen = !sidebarOpen"
-                    class="sm:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-600 bg-gray-100 hover:bg-gray-200 focus:outline-none transition duration-150 ease-in-out">
+                    class="sm:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-600 bg-gray-100 hover:bg-gray-200 focus:outline-none transition duration-150 ease-in-out inset-shadow-sm inset-shadow-gray-300">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{ 'hidden': sidebarOpen, 'inline-flex': !sidebarOpen }" class="inline-flex"
                             stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
