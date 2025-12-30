@@ -22,44 +22,56 @@
             </p>
         </div>
 
-        <div
-            @class([
-                'px-3 py-1 text-xs font-semibold rounded-full border',
-                'bg-emerald-50 text-emerald-700 border-emerald-200' => $hasTwoFactor,
-                'bg-amber-50 text-amber-700 border-amber-200' => ! $hasTwoFactor,
-            ])>
+        <div @class([
+            'px-3 py-1 text-xs font-semibold rounded-full border',
+            'bg-emerald-50 text-emerald-700 border-emerald-200' => $hasTwoFactor,
+            'bg-amber-50 text-amber-700 border-amber-200' => !$hasTwoFactor,
+        ])>
             {{ $hasTwoFactor ? __('Aktif') : __('Belum aktif') }}
         </div>
     </div>
 
-    @if (! $hasTwoFactor)
+    @if (!$hasTwoFactor)
         @if ($pendingSecret)
             <div class="space-y-4">
                 <div class="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4">
-                    <p class="text-sm font-semibold text-indigo-800">{{ __('Pindai QR atau masukkan kode di aplikasi autentikator:') }}</p>
-                    <div class="mt-3 flex flex-col sm:flex-row sm:items-center sm:gap-6">
+                    <p class="text-sm font-semibold text-indigo-800">
+                        {{ __('Pindai QR atau masukkan kode di aplikasi autentikator:') }}</p>
+                    <div class="mt-3 flex flex-col sm:flex-row sm:gap-6">
                         @if ($pendingUri)
-                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ urlencode($pendingUri) }}"
-                                alt="QR Code" class="w-40 h-40 rounded-md border border-indigo-100 shadow-sm bg-white">
+                            <div class="p-2 bg-white rounded h-fit">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ urlencode($pendingUri) }}"
+                                    alt="QR Code"
+                                    class="w-40 h-40 rounded-md border border-indigo-100 shadow-sm bg-white">
+                            </div>
                         @endif
                         <div class="flex-1 space-y-2">
-                            <p class="text-xs uppercase text-indigo-600 font-semibold">{{ __('Kode Rahasia') }}</p>
-                            <code class="block w-full break-all rounded-md bg-white px-3 py-2 text-sm text-gray-800 border border-indigo-100">
-                                {{ $pendingSecret }}
-                            </code>
-                            <p class="text-xs text-gray-600">{{ __('Masukkan kode 6 digit dari aplikasi untuk mengaktifkan.') }}</p>
+                            <div class="space-y-2">
+                                <p class="text-xs uppercase text-indigo-600 font-bold">{{ __('Kode Rahasia') }}</p>
+                                <code
+                                    class="block w-full break-all rounded-md bg-white px-3 py-2 text-sm text-gray-800 border border-indigo-100">
+                                    {{ $pendingSecret }}
+                                </code>
+                                <p class="text-xs text-gray-600">
+                                    {{ __('Masukkan kode 6 digit dari aplikasi untuk mengaktifkan.') }}
+                                </p>
+                            </div>
+
+                            <form method="POST" action="{{ route('two-factor.confirm') }}" class="space-y-3">
+                                @csrf
+                                <x-input-label for="two_factor_code" :value="__('Kode 2FA')" />
+                                <div class="flex w-full gap-3">
+                                    <x-text-input id="two_factor_code" name="code" type="text" inputmode="numeric"
+                                        autocomplete="one-time-code" class="block w-full sm:max-w-xs bg-white"
+                                        required />
+                                    <x-primary-button>{{ __('Submit') }}</x-primary-button>
+                                </div>
+                                <x-input-error class="mt-2" :messages="$errors->get('code')" />
+
+                            </form>
                         </div>
                     </div>
                 </div>
-
-                <form method="POST" action="{{ route('two-factor.confirm') }}" class="space-y-3">
-                    @csrf
-                    <x-input-label for="two_factor_code" :value="__('Kode 2FA')" />
-                    <x-text-input id="two_factor_code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
-                        class="mt-1 block w-full sm:max-w-xs" required />
-                    <x-input-error class="mt-2" :messages="$errors->get('code')" />
-                    <x-primary-button>{{ __('Aktifkan 2FA') }}</x-primary-button>
-                </form>
 
                 <form method="POST" action="{{ route('two-factor.disable') }}">
                     @csrf
@@ -99,7 +111,8 @@
                 @csrf
                 @method('delete')
                 <x-input-label for="disable_two_factor_code" :value="__('Masukkan Recovery Code untuk menonaktifkan')" />
-                <x-text-input id="disable_two_factor_code" name="code" type="text" class="mt-1 block w-full sm:max-w-xs" required />
+                <x-text-input id="disable_two_factor_code" name="code" type="text"
+                    class="mt-1 block w-full sm:max-w-xs" required />
                 <x-input-error class="mt-2" :messages="$errors->get('code')" />
                 <x-danger-button>{{ __('Nonaktifkan 2FA') }}</x-danger-button>
             </form>

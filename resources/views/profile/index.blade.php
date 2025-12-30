@@ -86,8 +86,11 @@
                                         'bg-emerald-50 text-emerald-700 border-emerald-200' => $isVerified,
                                         'bg-amber-50 text-amber-700 border-amber-200' => !$isVerified,
                                     ])>
-                                        <i
-                                            class="fa-solid {{ $isVerified ? 'fa-badge-check' : 'fa-envelope-circle-check' }}"></i>
+                                        @if ($isVerified)
+                                            <i class="fa-regular fa-circle-check"></i>
+                                        @else
+                                            <i class="fa-regular fa-circle-xmark"></i>
+                                        @endif
                                         {{ $isVerified ? __('Verified') : __('Unverified') }}
                                     </span>
                                 </dd>

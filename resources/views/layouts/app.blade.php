@@ -83,6 +83,50 @@
 
             <!-- Page Content -->
             <main class="flex-1">
+                @php
+                    $pageTitle = trim($__env->yieldContent('header', config('app.name')));
+                    $pageSubtitle = trim($__env->yieldContent('subheader', __('Kelola informasi Anda dengan aman.')));
+                    $userInitial = strtoupper(substr(auth()->user()->name ?? 'U', 0, 1));
+                @endphp
+
+                {{-- @if (!$__env->yieldContent('hero_disabled', false))
+                    <div class="px-4 sm:px-6 lg:px-8 pt-6">
+                        <div
+                            class="bg-gradient-to-r from-indigo-500 via-blue-500 to-sky-400 rounded-3xl shadow-2xl border border-white/30 text-white">
+                            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 p-6 sm:p-10">
+                                <div class="space-y-3">
+                                    <p class="text-sm font-semibold uppercase tracking-[0.25em] text-white/80">
+                                        {{ __('Overview') }}
+                                    </p>
+                                    <h1 class="text-3xl sm:text-4xl font-bold drop-shadow">
+                                        {{ $pageTitle }}
+                                    </h1>
+                                    <p class="text-white/90 max-w-3xl">
+                                        {{ $pageSubtitle }}
+                                    </p>
+                                    @hasSection('hero_actions')
+                                        <div class="flex flex-wrap gap-3 pt-2">
+                                            @yield('hero_actions')
+                                        </div>
+                                    @endif
+                                </div>
+                                <div
+                                    class="flex items-center gap-4 bg-white/10 backdrop-blur border border-white/20 rounded-2xl px-4 py-3 shadow-lg">
+                                    <div
+                                        class="h-16 w-16 flex items-center justify-center rounded-2xl bg-white text-indigo-700 text-2xl font-bold shadow-inner">
+                                        {{ $userInitial }}
+                                    </div>
+                                    <div class="space-y-1">
+                                        <p class="text-lg font-semibold">{{ auth()->user()->name ?? __('Pengguna') }}
+                                        </p>
+                                        <p class="text-sm text-white/80">{{ auth()->user()->email ?? '' }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif --}}
+
                 @hasSection('content')
                     @yield('content')
                 @elseif (isset($slot))
