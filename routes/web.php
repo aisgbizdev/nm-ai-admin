@@ -1,8 +1,6 @@
 <?php
 
-use App\Http\Controllers\Admin\FirestoreHistoryController;
 use App\Http\Controllers\ApiLogController;
-use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KnowledgeEntryController;
 use App\Http\Controllers\ProfileController;
@@ -55,13 +53,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/{admin}', 'update')->name('update');
         Route::get('/export', 'export')->name('export');
         Route::delete('/{admin}', 'destroy')->name('destroy');
-    });
-
-    Route::get('/admin/history/data', [FirestoreHistoryController::class, 'index'])->name('admin.history.data');
-
-    Route::controller(HistoryController::class)->group(function () {
-        Route::get('/history', 'index')->name('history.index');
-        Route::get('/history/{sessionId}', 'show')->name('history.show');
     });
 
     Route::prefix('profile')->group(function () {

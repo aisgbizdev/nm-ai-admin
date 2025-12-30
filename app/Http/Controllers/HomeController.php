@@ -80,10 +80,6 @@ class HomeController extends Controller
 
     private function adminStats(int $publishedEntries, int $draftEntries, int $pendingSuggestions): array
     {
-        $historySessions = DB::table('sessions')
-            ->whereNotNull('user_id')
-            ->count();
-
         return [
             [
                 'title' => 'Knowledge Publish',
@@ -105,13 +101,6 @@ class HomeController extends Controller
                 'trend' => $pendingSuggestions > 0 ? 'Butuh approval' : 'Tidak ada antrian',
                 'icon' => 'fa-solid fa-inbox',
                 'color' => 'bg-amber-50 text-amber-700',
-            ],
-            [
-                'title' => 'History Chat',
-                'value' => $historySessions,
-                'trend' => 'Log tersedia',
-                'icon' => 'fa-solid fa-comments',
-                'color' => 'bg-indigo-50 text-indigo-700',
             ],
         ];
     }

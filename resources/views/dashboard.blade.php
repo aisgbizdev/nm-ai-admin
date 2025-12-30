@@ -56,7 +56,7 @@
                             </p>
                             <h2 class="text-lg font-semibold text-gray-900">Terbaru</h2>
                         </div>
-                        <a href="{{ $isSuperadmin ?? false ? route('history.index') : route('knowledge.index') }}"
+                        <a href="{{ route('knowledge.index') }}"
                             class="text-sm font-semibold text-blue-600 hover:text-blue-700 focus:outline-none flex items-center gap-2">
                             Lihat semua
                             <i class="fa-solid fa-arrow-right-long text-xs"></i>
@@ -112,19 +112,6 @@
                                     </div>
                                 </div>
                             </a>
-                            <a href="{{ route('history.index') }}" class="group">
-                                <div
-                                    class="rounded-lg border border-gray-100 p-4 flex flex-col gap-3 bg-gray-50 hover:bg-blue-50 transition">
-                                    <div
-                                        class="w-10 h-10 rounded-md bg-amber-100 text-amber-700 flex items-center justify-center">
-                                        <i class="fa-solid fa-clock-rotate-left"></i>
-                                    </div>
-                                    <div>
-                                        <p class="font-semibold text-gray-900 group-hover:text-blue-700">Lihat History</p>
-                                        <p class="text-sm text-gray-500">Audit percakapan terakhir.</p>
-                                    </div>
-                                </div>
-                            </a>
                         @else
                             <a href="{{ route('knowledge.create') }}" class="group">
                                 <div
@@ -150,19 +137,6 @@
                                         <p class="font-semibold text-gray-900 group-hover:text-blue-700">Review Suggestion
                                         </p>
                                         <p class="text-sm text-gray-500">Approve/reject usulan.</p>
-                                    </div>
-                                </div>
-                            </a>
-                            <a href="{{ route('history.index') }}" class="group">
-                                <div
-                                    class="rounded-lg border border-gray-100 p-4 flex flex-col gap-3 bg-gray-50 hover:bg-blue-50 transition">
-                                    <div
-                                        class="w-10 h-10 rounded-md bg-amber-100 text-amber-700 flex items-center justify-center">
-                                        <i class="fa-solid fa-clock-rotate-left"></i>
-                                    </div>
-                                    <div>
-                                        <p class="font-semibold text-gray-900 group-hover:text-blue-700">History Chat</p>
-                                        <p class="text-sm text-gray-500">Lihat log percakapan.</p>
                                     </div>
                                 </div>
                             </a>

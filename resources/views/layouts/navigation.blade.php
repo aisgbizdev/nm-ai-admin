@@ -28,12 +28,6 @@
                     ],
                 ],
             ],
-            [
-                'href' => route('history.index'),
-                'icon' => '<i class="fa-solid fa-comments"></i>',
-                'text' => __('History Chat'),
-                'active' => 'history.*',
-            ],
         ];
 
         // Tambah menu khusus Superadmin
