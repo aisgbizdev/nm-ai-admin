@@ -22,14 +22,6 @@
             <div class="flex items-center justify-between">
                 <x-input-label for="password" :value="__('Password')" />
 
-                @if (Route::has('password.request'))
-                    <a href="{{ route('password.request') }}"
-                        class="text-sm text-gray-600 underline hover:text-gray-900
-                               focus-visible:outline-none focus-visible:ring-2
-                               focus-visible:ring-indigo-500 rounded">
-                        {{ __('Forgot your password?') }}
-                    </a>
-                @endif
             </div>
 
             <div class="relative mt-1">
@@ -59,14 +51,7 @@
         </div>
 
         <!-- Actions -->
-        <div class="flex items-center justify-between">
-            <a href="{{ route('register') }}"
-                class="text-sm text-gray-600 underline hover:text-gray-900
-                       focus-visible:outline-none focus-visible:ring-2
-                       focus-visible:ring-indigo-500 rounded">
-                {{ __("Don't have an account?") }}
-            </a>
-
+        <div class="flex items-center justify-end">
             <x-primary-button>
                 {{ __('Log in') }}
             </x-primary-button>

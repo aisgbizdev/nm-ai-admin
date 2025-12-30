@@ -26,6 +26,21 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        $user = $request->user();
+
+        if ($user?->two_factor_confirmed_at) {
+            $remember = $request->boolean('remember');
+            $intended = $request->session()->pull('url.intended', route('dashboard', absolute: false));
+
+            Auth::logout();
+
+            $request->session()->put('two_factor:user:id', $user->id);
+            $request->session()->put('two_factor:remember', $remember);
+            $request->session()->put('two_factor:intended', $intended);
+
+            return redirect()->route('two-factor.challenge');
+        }
+
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard', absolute: false));

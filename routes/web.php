@@ -67,9 +67,26 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('profile')->group(function () {
         Route::get('/', [ProfileController::class, 'index'])->name('profile.index');
         Route::get('/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+        Route::get('/password', [ProfileController::class, 'password'])->name('profile.password');
         Route::patch('/', [ProfileController::class, 'update'])->name('profile.update');
         Route::delete('/', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+        Route::post('/two-factor/setup', [\App\Http\Controllers\TwoFactorController::class, 'setup'])
+            ->name('two-factor.setup');
+        Route::post('/two-factor/confirm', [\App\Http\Controllers\TwoFactorController::class, 'confirm'])
+            ->name('two-factor.confirm');
+        Route::get('/two-factor/recovery-codes', [\App\Http\Controllers\TwoFactorController::class, 'downloadRecoveryCodes'])
+            ->name('two-factor.recovery.download');
+        Route::delete('/two-factor', [\App\Http\Controllers\TwoFactorController::class, 'disable'])
+            ->name('two-factor.disable');
     });
+});
+
+Route::middleware('guest')->group(function () {
+    Route::get('/two-factor/challenge', [\App\Http\Controllers\TwoFactorChallengeController::class, 'create'])
+        ->name('two-factor.challenge');
+    Route::post('/two-factor/challenge', [\App\Http\Controllers\TwoFactorChallengeController::class, 'store'])
+        ->name('two-factor.challenge.store');
 });
 
 require __DIR__.'/auth.php';

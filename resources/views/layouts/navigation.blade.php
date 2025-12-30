@@ -4,38 +4,41 @@
 
         $menu = [
             [
-                'title' => 'Dashboard',
-                'items' => [
+                'href' => route('dashboard'),
+                'icon' => '<i class="fas fa-home"></i>',
+                'text' => __('Dashboard'),
+                'active' => 'dashboard',
+            ],
+            [
+                'icon' => '<i class="fa-solid fa-brain"></i>',
+                'text' => __('Knowladge'),
+                'active' => 'knowledge.*',
+                'children' => [
                     [
-                        'href' => route('dashboard'),
-                        'icon' => '<i class="fas fa-home"></i>',
-                        'text' => __('Dashboard'),
-                        'active' => 'dashboard',
+                        'href' => route('knowledge.index'),
+                        'text' => __('Knowledge Base'),
+                        'active' => 'knowledge.index',
+                        'icon' => '<i class="fa-solid fa-lightbulb"></i>',
+                    ],
+                    [
+                        'href' => route('knowledge.suggestions'),
+                        'text' => __('Suggestions'),
+                        'active' => 'knowledge.suggestions*',
+                        'icon' => '<i class="fa-solid fa-code-pull-request"></i>',
                     ],
                 ],
             ],
             [
-                'title' => 'Menu',
-                'items' => [
-                    [
-                        'href' => route('knowledge.index'),
-                        'icon' => '<i class="fa-solid fa-brain"></i>',
-                        'text' => __('Knowladge'),
-                        'active' => 'knowledge.*',
-                    ],
-                    [
-                        'href' => route('history.index'),
-                        'icon' => '<i class="fa-solid fa-comments"></i>',
-                        'text' => __('History Chat'),
-                        'active' => 'history.*',
-                    ],
-                ],
+                'href' => route('history.index'),
+                'icon' => '<i class="fa-solid fa-comments"></i>',
+                'text' => __('History Chat'),
+                'active' => 'history.*',
             ],
         ];
 
         // Tambah menu khusus Superadmin
         if ($user && $user->role === 'Superadmin') {
-            $menu[1]['items'][] = [
+            $menu[] = [
                 'href' => route('api.logs'),
                 'icon' => '<i class="fa-solid fa-clipboard-list"></i>',
                 'text' => __('API Logs'),
@@ -43,19 +46,13 @@
             ];
 
             $menu[] = [
-                'title' => 'Manajemen',
-                'items' => [
-                    [
-                        'href' => route('admin.index'),
-                        'icon' => '<i class="fa-solid fa-users"></i>',
-                        'text' => __('Admin'),
-                        'active' => 'admin.*',
-                    ],
-                ],
+                'href' => route('admin.index'),
+                'icon' => '<i class="fa-solid fa-users"></i>',
+                'text' => __('Admin'),
+                'active' => 'admin.*',
             ];
         }
     @endphp
-
 
     {{-- =========================================================
         =============== [ SIDEBAR AREA ] ========================
@@ -88,35 +85,72 @@
                 </button>
             </div>
 
-            <div class="flex flex-col justify-between h-full px-4 py-4 space-y-5 overflow-y-auto">
+            <div class="flex flex-col justify-between h-full px-4 py-4 space-y-5 overflow-y-auto overflow-x-visible">
                 <div>
-                    @foreach ($menu as $group)
-                        <nav>
-                            <ul class="flex flex-col gap-2"
-                                :class="{
-                                    'mb-7': !sidebarCollapsed,
-                                    'mb-2': sidebarCollapsed
+                    <nav>
+                        <ul class="flex flex-col gap-2">
+                            @foreach ($menu as $item)
+                                <li x-data="{
+                                    open: {{ request()->routeIs($item['active']) ? 'true' : 'false' }},
+                                    isActive: {{ request()->routeIs($item['active']) ? 'true' : 'false' }},
                                 }">
-                                <li class="text-gray-500 uppercase tracking-wide px-1" x-show="!sidebarCollapsed"
-                                    x-transition.opacity>
-                                    <div class="flex items-center gap-2">
-                                        <hr class="w-full border border-blue-200 rounded-full">
-                                        <span class="font-semibold text-xs text-blue-400 select-none">
-                                            {{ $group['title'] }}
-                                        </span>
-                                        <hr class="w-full border border-blue-200 rounded-full">
-                                    </div>
-                                </li>
+                                    @if (isset($item['children']))
+                                        <button type="button"
+                                            class="group relative flex w-full items-center rounded-lg px-3 py-2 transition duration-200 backdrop-blur-sm border select-none"
+                                            :class="[
+                                                sidebarCollapsed ? 'justify-center' : 'gap-3',
+                                                isActive ?
+                                                'bg-linear-to-r from-blue-500 to-indigo-500 text-white border-transparent shadow-md' :
+                                                'bg-white/80 text-gray-700 border-white/70 hover:bg-blue-100 hover:text-blue-700'
+                                            ]"
+                                            @click="open = !open">
+                                            <span class="text-base">{!! $item['icon'] !!}</span>
 
-                                @foreach ($group['items'] as $item)
-                                    <li>
+                                            <span class="text-sm flex-1 text-left" x-show="!sidebarCollapsed"
+                                                x-transition:enter="transition ease-out duration-200"
+                                                x-transition:enter-start="opacity-0 translate-x-2"
+                                                x-transition:enter-end="opacity-100 translate-x-0"
+                                                x-transition:leave="transition ease-in duration-150"
+                                                x-transition:leave-start="opacity-100 translate-x-0"
+                                                x-transition:leave-end="opacity-0 translate-x-2">
+                                                {{ $item['text'] }}
+                                            </span>
+
+                                            <span class="text-xs" x-show="!sidebarCollapsed"
+                                                :class="open ? 'rotate-180 transition text-white' : 'transition text-gray-400'">
+                                                <i class="fa-solid fa-chevron-down"></i>
+                                            </span>
+                                        </button>
+
+                                        <ul class="mt-2 pl-3 border-l-2 border-blue-200/70 flex flex-col gap-2"
+                                            x-show="open" x-transition.origin.top.left>
+                                            @foreach ($item['children'] as $child)
+                                                <li>
+                                                    <a href="{{ $child['href'] }}"
+                                                        class="relative flex items-center rounded-lg px-3 py-2 transition duration-200 text-sm shadow-sm backdrop-blur-sm border
+                                                {{ request()->routeIs($child['active'])
+                                                    ? 'bg-blue-200 text-blue-900 border-blue-300 font-semibold'
+                                                    : 'bg-white/80 text-gray-700 border-white/70 hover:bg-blue-50 hover:border-blue-200' }} select-none"
+                                                        :class="sidebarCollapsed ? 'justify-center' : 'gap-2'">
+                                                        <span class="text-xs text-gray-500 font-medium"
+                                                            x-show="!sidebarCollapsed">
+                                                            {{ $child['text'] }}
+                                                        </span>
+                                                        <span class="text-xs" x-show="sidebarCollapsed">
+                                                            {!! $child['icon'] !!}
+                                                        </span>
+                                                    </a>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    @else
                                         <a href="{{ $item['href'] }}"
-                                            class="flex items-center px-3 py-2 rounded transition duration-200
-                                    {{ request()->routeIs($item['active'])
-                                        ? 'bg-blue-300 text-gray-900 font-semibold'
-                                        : 'text-gray-700 bg-white hover:bg-blue-300' }} select-none"
-                                            :class="sidebarCollapsed ? 'justify-center' : 'space-x-3'">
-                                            <span class="text-sm">{!! $item['icon'] !!}</span>
+                                            class="group flex items-center rounded-lg px-3 py-2 transition duration-200 shadow-sm backdrop-blur-sm border
+                                        {{ request()->routeIs($item['active'])
+                                            ? 'bg-linear-to-r from-blue-500 to-indigo-500 text-white border-transparent shadow-md'
+                                            : 'bg-white/80 text-gray-700 border-white/70 hover:bg-blue-100 hover:text-blue-700' }} select-none"
+                                            :class="sidebarCollapsed ? 'justify-center' : 'gap-3'">
+                                            <span class="text-base">{!! $item['icon'] !!}</span>
 
                                             <span class="text-sm" x-show="!sidebarCollapsed"
                                                 x-transition:enter="transition ease-out duration-200"
@@ -128,97 +162,13 @@
                                                 {{ $item['text'] }}
                                             </span>
                                         </a>
-                                    </li>
-                                @endforeach
-
-                                <li class="text-xs text-gray-500 uppercase tracking-wide px-1" x-show="sidebarCollapsed"
-                                    x-transition.opacity>
-                                    <div class="flex items-center gap-2">
-                                        <hr class="w-full border border-blue-200 rounded-full">
-                                    </div>
+                                    @endif
                                 </li>
-                            </ul>
-                        </nav>
-                    @endforeach
-                </div>
-
-                <div>
-                    <nav>
-                        <ul class="flex flex-col items-center gap-2">
-                            <li class="w-full">
-                                <div class="flex items-center gap-2">
-                                    <hr class="w-full border border-blue-200 rounded-full">
-                                    <span class="font-semibold text-xs text-blue-400 uppercase select-none">
-                                        Settings
-                                    </span>
-                                    <hr class="w-full border border-blue-200 rounded-full">
-                                </div>
-                            </li>
-                            <li class="w-full" x-data="{ isActive: @js(request()->routeIs('profile.*')) }">
-                                <a href="{{ route('profile.index') }}"
-                                    class="flex w-full items-center rounded transition duration-200 select-none"
-                                    :class="{
-                                        /* NORMAL */
-                                        'space-x-3 px-3 py-2': !sidebarCollapsed,
-                                    
-                                        /* COLLAPSED */
-                                        'justify-center': sidebarCollapsed,
-                                    
-                                        /* ACTIVE – NORMAL */
-                                        'bg-blue-300 text-gray-900 font-semibold':
-                                            !sidebarCollapsed && isActive,
-                                    
-                                        /* ACTIVE – COLLAPSED */
-                                        'bg-blue-100': sidebarCollapsed && isActive,
-                                    
-                                        /* INACTIVE – NORMAL */
-                                        'text-gray-700 bg-white hover:bg-blue-50':
-                                            !sidebarCollapsed && !isActive,
-                                    }">
-                                    <!-- AVATAR -->
-                                    <div class="inline-flex items-center justify-center w-10 h-10 rounded-full text-sm font-semibold shadow-sm transition"
-                                        :class="{
-                                            /* ACTIVE */
-                                            'bg-white text-blue-700': isActive,
-                                        
-                                            /* INACTIVE */
-                                            'bg-blue-400 text-gray-200 hover:bg-blue-500': !isActive,
-                                        }">
-                                        <span class="uppercase">
-                                            {{ strtoupper(substr($user?->username ?? 'U', 0, 1)) }}
-                                        </span>
-                                    </div>
-
-                                    <!-- TEXT (HIDDEN SAAT COLLAPSED) -->
-                                    <div x-show="!sidebarCollapsed" class="flex flex-col">
-                                        <span class="font-semibold text-gray-800 truncate">
-                                            {{ $user?->username ?? 'User' }}
-                                        </span>
-                                        <span class="text-xs text-gray-500 truncate">
-                                            {{ $user?->role ?? 'User' }}
-                                        </span>
-                                    </div>
-                                </a>
-                            </li>
-
-                            <!-- LOGOUT -->
-                            <li class="w-full">
-                                <form method="POST" action="{{ route('logout') }}" class="w-full">
-                                    @csrf
-                                    <button type="submit"
-                                        class="flex items-center w-full rounded transition duration-200 text-gray-100 bg-red-500 hover:bg-red-600 select-none"
-                                        :class="sidebarCollapsed ? 'justify-center py-2' : 'justify-center gap-3 px-3 py-2'">
-                                        <i class="fa-solid fa-power-off text-sm" x-show="sidebarCollapsed"></i>
-
-                                        <span class="text-sm font-semibold" x-show="!sidebarCollapsed" x-transition>
-                                            LOG OUT
-                                        </span>
-                                    </button>
-                                </form>
-                            </li>
+                            @endforeach
                         </ul>
                     </nav>
                 </div>
+                <div class="h-2"></div>
             </div>
         </div>
     </div>
@@ -226,7 +176,7 @@
     {{-- SIDEBAR DESKTOP (SELALU ADA, CUMA BISA COLLAPSE) --}}
     <div class="hidden sm:flex sm:flex-col fixed inset-y-0 left-0 bg-linear-to-b from-blue-50 to-indigo-100 border-r border-zinc-300 z-40 transition-all duration-300"
         :class="sidebarCollapsed ? 'w-20' : 'w-64'">
-        <div class="flex items-center justify-between h-16 px-4 py-2 border-b border-blue-300">
+        <div class="flex items-center justify-between h-16 px-4 py-2 border-b border-zinc-300">
             <a href="{{ route('dashboard') }}" class="w-full flex items-center justify-center gap-3 text-center">
                 <img src="{{ asset('Icon/favicon-96x96.png') }}" alt="Logo Newsmaker23"
                     class="h-auto w-12.5 object-contain max-w-full select-none">
@@ -238,35 +188,75 @@
             </a>
         </div>
 
-        <div class="flex flex-col justify-between h-full px-4 py-4 transition-all duration-300 overflow-y-auto">
+        <div
+            class="flex flex-col justify-between h-full px-4 py-4 transition-all duration-300 overflow-y-auto overflow-x-visible">
             <div>
-                @foreach ($menu as $group)
-                    <nav>
-                        <ul class="flex flex-col gap-2"
-                            :class="{
-                                'mb-7': !sidebarCollapsed,
-                                'mb-2': sidebarCollapsed
+                <nav>
+                    <ul class="flex flex-col gap-2">
+                        @foreach ($menu as $item)
+                            <li class="relative" x-data="{
+                                open: {{ request()->routeIs($item['active']) ? 'true' : 'false' }},
+                                isActive: {{ request()->routeIs($item['active']) ? 'true' : 'false' }},
                             }">
-                            <li class="text-gray-500 uppercase tracking-wide px-1" x-show="!sidebarCollapsed"
-                                x-transition.opacity>
-                                <div class="flex items-center gap-2">
-                                    <hr class="w-full border border-blue-200 rounded-full">
-                                    <span class="font-semibold text-blue-400 text-xs select-none">
-                                        {{ $group['title'] }}
-                                    </span>
-                                    <hr class="w-full border border-blue-200 rounded-full">
-                                </div>
-                            </li>
+                                @if (isset($item['children']))
+                                    <button type="button"
+                                        class="group relative flex w-full items-center rounded-lg px-3 py-2 transition duration-200 backdrop-blur-sm border select-none cursor-pointer"
+                                        :class="[
+                                            sidebarCollapsed ? 'justify-center' : 'gap-3',
+                                            isActive ?
+                                            'bg-linear-to-r from-blue-500 to-indigo-500 text-white border-transparent shadow-md' :
+                                            'bg-white/80 text-gray-700 border-white/70 hover:bg-blue-100 hover:text-blue-700'
+                                        ]"
+                                        :title="sidebarCollapsed ? '{{ $item['text'] }}' : null" @click="open = !open">
+                                        <span class="text-base">{!! $item['icon'] !!}</span>
 
-                            @foreach ($group['items'] as $item)
-                                <li>
+                                        <span class="text-sm flex-1 text-left" x-show="!sidebarCollapsed"
+                                            x-transition:enter="transition ease-out duration-200"
+                                            x-transition:enter-start="opacity-0 translate-x-2"
+                                            x-transition:enter-end="opacity-100 translate-x-0"
+                                            x-transition:leave="transition ease-in duration-150"
+                                            x-transition:leave-start="opacity-100 translate-x-0"
+                                            x-transition:leave-end="opacity-0 translate-x-2">
+                                            {{ $item['text'] }}
+                                        </span>
+
+                                        <span class="text-xs" x-show="!sidebarCollapsed"
+                                            :class="open ? 'rotate-180 transition text-white' : 'transition text-gray-400'">
+                                            <i class="fa-solid fa-chevron-down"></i>
+                                        </span>
+                                    </button>
+
+                                    <ul class="mt-2 pl-3 border-l-2 border-blue-200/70 flex flex-col gap-2"
+                                        x-show="open" x-transition.origin.top.left>
+                                        @foreach ($item['children'] as $child)
+                                            <li>
+                                                <a href="{{ $child['href'] }}"
+                                                    class="relative flex items-center rounded-lg px-3 py-2 transition duration-200 text-sm shadow-sm backdrop-blur-sm border
+                                                {{ request()->routeIs($child['active'])
+                                                    ? 'bg-blue-200 text-blue-900 border-blue-300 font-semibold'
+                                                    : 'bg-white/80 text-gray-700 border-white/70 hover:bg-blue-50 hover:border-blue-200' }} select-none"
+                                                    :class="sidebarCollapsed ? 'justify-center' : 'gap-2'"
+                                                    :title="sidebarCollapsed ? '{{ $child['text'] }}' : null">
+                                                    <span class="text-xs text-gray-500 font-medium"
+                                                        x-show="!sidebarCollapsed">
+                                                        {{ $child['text'] }}
+                                                    </span>
+                                                    <span class="text-xs" x-show="sidebarCollapsed">
+                                                        {!! $child['icon'] !!}
+                                                    </span>
+                                                </a>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @else
                                     <a href="{{ $item['href'] }}"
-                                        class="flex items-center px-3 py-2 rounded transition duration-200 shadow-inner
-                                    {{ request()->routeIs($item['active'])
-                                        ? 'bg-blue-300 text-gray-900 font-semibold'
-                                        : 'text-gray-700 bg-white hover:bg-blue-300' }} select-none"
-                                        :class="sidebarCollapsed ? 'justify-center' : 'space-x-3'">
-                                        <span class="text-sm">{!! $item['icon'] !!}</span>
+                                        class="group flex items-center rounded-lg px-3 py-2 transition duration-200 shadow-sm backdrop-blur-sm border
+                                        {{ request()->routeIs($item['active'])
+                                            ? 'bg-linear-to-r from-blue-500 to-indigo-500 text-white border-transparent shadow-md'
+                                            : 'bg-white/80 text-gray-700 border-white/70 hover:bg-blue-100 hover:text-blue-700' }} select-none"
+                                        :class="sidebarCollapsed ? 'justify-center' : 'gap-3'"
+                                        :title="sidebarCollapsed ? '{{ $item['text'] }}' : null">
+                                        <span class="text-base">{!! $item['icon'] !!}</span>
 
                                         <span class="text-sm" x-show="!sidebarCollapsed"
                                             x-transition:enter="transition ease-out duration-200"
@@ -278,96 +268,13 @@
                                             {{ $item['text'] }}
                                         </span>
                                     </a>
-                                </li>
-                            @endforeach
-
-                            <li class="text-xs text-gray-500 uppercase tracking-wide px-1" x-show="sidebarCollapsed"
-                                x-transition.opacity>
-                                <div class="flex items-center gap-2">
-                                    <hr class="w-full border border-blue-200 rounded-full">
-                                </div>
+                                @endif
                             </li>
-                        </ul>
-                    </nav>
-                @endforeach
-            </div>
-            <div>
-                <nav>
-                    <ul class="flex flex-col items-center gap-2">
-                        <li class="w-full" x-show="!sidebarCollapsed">
-                            <div class="flex items-center gap-2">
-                                <hr class="w-full border border-blue-200 rounded-full">
-                                <span class="font-semibold text-sm text-blue-400 select-none">
-                                    Settings
-                                </span>
-                                <hr class="w-full border border-blue-200 rounded-full">
-                            </div>
-                        </li>
-                        <li class="w-full" x-data="{ isActive: @js(request()->routeIs('profile.*')) }">
-                            <a href="{{ route('profile.index') }}"
-                                class="flex w-full items-center rounded transition duration-200 select-none"
-                                :class="{
-                                    /* NORMAL */
-                                    'space-x-3 px-3 py-2': !sidebarCollapsed,
-                                
-                                    /* COLLAPSED */
-                                    'justify-center': sidebarCollapsed,
-                                
-                                    /* ACTIVE – NORMAL */
-                                    'bg-blue-300 text-gray-900 font-semibold':
-                                        !sidebarCollapsed && isActive,
-                                
-                                    /* ACTIVE – COLLAPSED */
-                                    'bg-blue-100': sidebarCollapsed && isActive,
-                                
-                                    /* INACTIVE – NORMAL */
-                                    'text-gray-700 bg-white hover:bg-blue-50':
-                                        !sidebarCollapsed && !isActive,
-                                }">
-                                <!-- AVATAR -->
-                                <div class="inline-flex items-center justify-center min-w-10 min-h-10 rounded-full text-sm font-semibold shadow-sm transition"
-                                    :class="{
-                                        /* ACTIVE */
-                                        'bg-white text-blue-700': isActive,
-                                    
-                                        /* INACTIVE */
-                                        'bg-blue-400 text-gray-200 hover:bg-blue-500': !isActive,
-                                    }">
-                                    <span class="uppercase">
-                                        {{ strtoupper(substr($user?->username ?? 'U', 0, 1)) }}
-                                    </span>
-                                </div>
-
-                                <!-- TEXT (HIDDEN SAAT COLLAPSED) -->
-                                <div x-show="!sidebarCollapsed" class="flex flex-col w-full">
-                                    <span class="font-semibold text-gray-800 truncate mr-5">
-                                        {{ $user?->username ?? 'User' }}
-                                    </span>
-                                    <span class="text-xs text-gray-500 truncate">
-                                        {{ $user?->role ?? 'User' }}
-                                    </span>
-                                </div>
-                            </a>
-                        </li>
-
-                        <!-- LOGOUT -->
-                        <li class="w-full">
-                            <form method="POST" action="{{ route('logout') }}" class="w-full">
-                                @csrf
-                                <button type="submit"
-                                    class="flex items-center w-full rounded transition duration-200 text-gray-100 bg-red-500 hover:bg-red-600 select-none"
-                                    :class="sidebarCollapsed ? 'justify-center py-2' : 'justify-center gap-3 px-3 py-2'">
-                                    <i class="fa-solid fa-power-off text-sm" x-show="sidebarCollapsed"></i>
-
-                                    <span class="text-sm font-semibold" x-show="!sidebarCollapsed" x-transition>
-                                        LOG OUT
-                                    </span>
-                                </button>
-                            </form>
-                        </li>
+                        @endforeach
                     </ul>
                 </nav>
             </div>
+            <div class="h-2"></div>
         </div>
     </div>
 
@@ -407,7 +314,52 @@
                     <span x-show="sidebarCollapsed"><i class="fa-solid fa-angles-right"></i></span>
                 </button>
 
-                <h1 class="text-lg font-bold select-none">@yield('header')</h1>
+                <h1 class="text-lg font-bold select-none hidden md:block">@yield('header')</h1>
+            </div>
+            {{-- KANAN: Profile dropdown --}}
+            <div class="flex items-center gap-4" x-data="{ userMenu: false }">
+                <div class="hidden md:flex flex-col text-right leading-tight">
+                    <span class="text-sm font-semibold text-gray-800">
+                        {{ $user?->name ?? 'User' }}
+                    </span>
+                    <span class="text-xs text-gray-500">
+                        {{ $user?->role ?? 'User' }}
+                    </span>
+                </div>
+
+                <div class="relative">
+                    <button @click="userMenu = !userMenu" @click.outside="userMenu = false"
+                        class="flex items-center gap-2 rounded-full bg-white/80 border border-white/60 shadow-sm px-2 py-1 text-gray-700 hover:bg-blue-50">
+                        <span
+                            class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-blue-500 text-white text-sm font-semibold">
+                            {{ strtoupper(substr($user?->name ?? 'U', 0, 1)) }}
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-xs text-gray-500 hidden sm:inline"></i>
+                    </button>
+
+                    <div x-show="userMenu" x-transition
+                        class="absolute right-0 mt-2 w-48 rounded-lg border border-gray-200 bg-white shadow-lg overflow-hidden z-50">
+                        <a href="{{ route('profile.index') }}"
+                            class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-blue-50">
+                            <i class="fa-regular fa-user"></i>
+                            <span>Profile</span>
+                        </a>
+                        <a href="{{ route('profile.password') }}"
+                            class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 border-t border-gray-100">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>Password</span>
+                        </a>
+
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit"
+                                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 border-t border-gray-100">
+                                <i class="fa-solid fa-power-off"></i>
+                                <span>Logout</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
